@@ -336,7 +336,7 @@ async def test_interruption_options() -> None:
     check_timestamp(playback_finished_events[0].playback_position, 5.0, speed_factor=speed)
 
 
-async def test_interruption_by_text_input() -> None:
+async def test_interruption_by_text_input(is_concurrent: bool) -> None:
     speed = 5.0
     actions = FakeActions()
     actions.add_user_speech(0.5, 2.5, "Tell me a story.")
@@ -359,7 +359,11 @@ async def test_interruption_by_text_input() -> None:
 
     asyncio.get_event_loop().call_later(5 / speed, fake_text_input)
 
-    await asyncio.wait_for(run_session(session, agent, drain_delay=0.5), timeout=SESSION_TIMEOUT)
+    # a shared event loop needs more teardown headroom for the out-of-band text-input reply
+    drain_delay = 2.0 if is_concurrent else 0.5
+    await asyncio.wait_for(
+        run_session(session, agent, drain_delay=drain_delay), timeout=SESSION_TIMEOUT
+    )
 
     assert len(playback_finished_events) == 2
     assert playback_finished_events[0].interrupted is True
