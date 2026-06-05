@@ -23,6 +23,10 @@ from livekit.protocol import agent
 
 pytestmark = pytest.mark.unit
 
+# Drives real subprocesses / IPC and installs process-global signal handlers; it deadlocks and
+# raises _ExitCli when forced to share one event loop with other tests.
+pytestmark = pytest.mark.no_concurrent
+
 
 @dataclass
 class EmptyMessage:
