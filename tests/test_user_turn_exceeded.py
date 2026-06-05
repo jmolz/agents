@@ -25,9 +25,9 @@ class _CapturingAgent(Agent):
         self.exceeded_events.append(ev)
 
 
-async def test_word_limit_triggers() -> None:
+async def test_word_limit_triggers(is_concurrent: bool) -> None:
     """When user speaks more words than max_words, on_user_turn_exceeded fires."""
-    speed = 5.0
+    speed = 3.0 if is_concurrent else 5.0
     agent = _CapturingAgent()
 
     actions = FakeActions()
@@ -49,9 +49,9 @@ async def test_word_limit_triggers() -> None:
     assert agent.exceeded_events[0].accumulated_word_count >= 5
 
 
-async def test_duration_limit_triggers() -> None:
+async def test_duration_limit_triggers(is_concurrent: bool) -> None:
     """When user speaks longer than max_duration, on_user_turn_exceeded fires."""
-    speed = 5.0
+    speed = 3.0 if is_concurrent else 5.0
     agent = _CapturingAgent()
 
     actions = FakeActions()
@@ -71,9 +71,9 @@ async def test_duration_limit_triggers() -> None:
     assert agent.exceeded_events[0].duration > 0
 
 
-async def test_no_trigger_when_disabled() -> None:
+async def test_no_trigger_when_disabled(is_concurrent: bool) -> None:
     """No event fires when user_turn_limit is not configured."""
-    speed = 5.0
+    speed = 3.0 if is_concurrent else 5.0
     agent = _CapturingAgent()
 
     actions = FakeActions()
@@ -90,10 +90,10 @@ async def test_no_trigger_when_disabled() -> None:
     assert len(agent.exceeded_events) == 0
 
 
-async def test_reset_on_agent_speaking() -> None:
+async def test_reset_on_agent_speaking(is_concurrent: bool) -> None:
     """Counters reset when agent reaches speaking state.
     After reset, a second user turn under the limit should NOT trigger."""
-    speed = 5.0
+    speed = 3.0 if is_concurrent else 5.0
     agent = _CapturingAgent()
 
     # Turn 1: user says 3 words, agent replies successfully (reaches speaking)
@@ -118,10 +118,10 @@ async def test_reset_on_agent_speaking() -> None:
     assert len(agent.exceeded_events) == 0
 
 
-async def test_no_accumulation_after_clear_user_turn() -> None:
+async def test_no_accumulation_after_clear_user_turn(is_concurrent: bool) -> None:
     """Turns discarded via clear_user_turn() (e.g. push-to-talk cancel) must not
     contribute to the next turn's accumulated word count or duration."""
-    speed = 5.0
+    speed = 3.0 if is_concurrent else 5.0
     agent = _CapturingAgent()
 
     actions = FakeActions()
@@ -163,12 +163,12 @@ async def test_no_accumulation_after_clear_user_turn() -> None:
             await synchronizer.aclose()
 
 
-async def test_accumulation_across_interrupted_turns() -> None:
+async def test_accumulation_across_interrupted_turns(is_concurrent: bool) -> None:
     """When a user turn completes and the user interrupts the agent before it speaks,
     the previous turn is committed to chat context and the exceeded event's
     accumulated_transcript equals (prior turn in chat ctx) + (current transcript).
     """
-    speed = 5.0
+    speed = 3.0 if is_concurrent else 5.0
     agent = _CapturingAgent()
 
     turn1 = "one two three"
@@ -209,9 +209,9 @@ async def test_accumulation_across_interrupted_turns() -> None:
     assert ev.accumulated_transcript == f"{turn1} {turn2}"
 
 
-async def test_callback_receives_correct_event_data() -> None:
+async def test_callback_receives_correct_event_data(is_concurrent: bool) -> None:
     """The callback receives an event with correct transcript and word count."""
-    speed = 5.0
+    speed = 3.0 if is_concurrent else 5.0
     agent = _CapturingAgent()
     transcript = "alpha bravo charlie delta echo foxtrot"
 
@@ -236,11 +236,11 @@ async def test_callback_receives_correct_event_data() -> None:
     assert ev.duration >= 0
 
 
-async def test_skipped_when_new_turns_blocked() -> None:
+async def test_skipped_when_new_turns_blocked(is_concurrent: bool) -> None:
     """During the update_agent() transition window (_new_turns_blocked=True), the
     exceeded event must not schedule a callback on the old activity — otherwise the
     old agent responds and the handoff is delayed waiting on its speech task."""
-    speed = 5.0
+    speed = 3.0 if is_concurrent else 5.0
     agent = _CapturingAgent()
 
     actions = FakeActions()
@@ -282,11 +282,11 @@ async def test_skipped_when_new_turns_blocked() -> None:
             await transcription_sync.aclose()
 
 
-async def test_inflight_task_aborts_when_handoff_starts() -> None:
+async def test_inflight_task_aborts_when_handoff_starts(is_concurrent: bool) -> None:
     """If _user_turn_exceeded_task is already in its wait phase when update_agent()
     flips _new_turns_blocked, the task must self-abort before invoking the user's
     callback (so the old agent doesn't respond and drain isn't delayed)."""
-    speed = 5.0
+    speed = 3.0 if is_concurrent else 5.0
     agent = _CapturingAgent()
 
     actions = FakeActions()

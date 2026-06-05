@@ -288,6 +288,12 @@ def logger():
     return logger
 
 
+@pytest.fixture
+def is_concurrent(request) -> bool:
+    """True when this test is running as part of a concurrent group (shared event loop)."""
+    return concurrency.is_concurrent_member(request.node)
+
+
 def _is_ignorable_task(task) -> bool:
     try:
         coro = task.get_coro()
