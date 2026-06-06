@@ -84,6 +84,7 @@ constraints = [{ name = "onnxruntime", marker = "python_full_version < '3.11'", 
 
 [manifest.dependency-groups]
 dev = [
+    { name = "async-solipsism", specifier = ">=0.9" },
     { name = "jiwer", specifier = ">=3.1.0" },
     { name = "mypy" },
     { name = "playwright", specifier = ">=1.58.0" },
@@ -368,6 +369,15 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/dd/51/5b840c4df7334104cecffa28f23904fe81ca89ca223d2450e288de39fd3c/ast_serialize-0.5.0-cp39-abi3-win32.whl", hash = "sha256:143a4ef63285a075871908fda3672dc21864b83a8ec3ee12304aa3e4c5387b9a", size = 1068311, upload-time = "2026-05-17T17:48:25.027Z" },
     { url = "https://files.pythonhosted.org/packages/41/11/ca5672c7d491825bc4cd6702dea106a6b60d928707712ec257c7833ae476/ast_serialize-0.5.0-cp39-abi3-win_amd64.whl", hash = "sha256:cf25572c526add400f26a4750dc6ce0c3bb93fc1f75e7ae0cad4ce4f2cd5c590", size = 1108931, upload-time = "2026-05-17T17:48:26.591Z" },
     { url = "https://files.pythonhosted.org/packages/45/19/cc8bd127d28a43da249aa955cfd164cf8fd534e79e42cea96c4854d72fd0/ast_serialize-0.5.0-cp39-abi3-win_arm64.whl", hash = "sha256:92a31c9c20d25a076edaeec76b128a3535d74a24f340b9a8a7e96c9b86dc9642", size = 1081181, upload-time = "2026-05-17T17:48:28.122Z" },
+]
+
+[[package]]
+name = "async-solipsism"
+version = "0.9"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/03/c6/136e3d282bbd292fd350f854e5e1690de78a9eb21591792c759ba840550c/async_solipsism-0.9.tar.gz", hash = "sha256:552325d3b6e4f1415fbcc9aa7dc2ba8fb3f30c39b1864ad9d104fdb666b3612d", size = 30760, upload-time = "2025-12-28T12:33:16.377Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/b6/be/b11466a6fa2b9685d1fa10ab79e1234d4af065603b3e1a001dd36d6f8898/async_solipsism-0.9-py3-none-any.whl", hash = "sha256:3ef10bd7dc4ee8d18564d480d88f196e44fa0bc1e8ebe9357dd9932b2154e6dc", size = 26390, upload-time = "2025-12-28T12:33:17.921Z" },
 ]
 
 [[package]]

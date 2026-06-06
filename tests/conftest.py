@@ -14,6 +14,11 @@ from livekit.agents.cli import log
 
 from . import concurrency
 from .toxic_proxy import Toxiproxy
+from .virtual_time import (  # noqa: F401  (re-exported so pytest discovers the fixtures)
+    _virtual_wall_clock,
+    event_loop_policy,
+    register_marker as _register_virtual_time_marker,
+)
 
 TEST_CONNECT_OPTIONS = dataclasses.replace(DEFAULT_API_CONNECT_OPTIONS, retry_interval=0.0)
 
@@ -124,6 +129,7 @@ def _uncategorized_modules(config: pytest.Config) -> list[Path]:
 def pytest_configure(config: pytest.Config) -> None:
     """Handle `--list-categories` before any collection/import happens."""
     _module_facts.cache_clear()
+    _register_virtual_time_marker(config)
 
     if not config.getoption("--list-categories"):
         return
@@ -286,12 +292,6 @@ def logger():
     logger = logging.getLogger("livekit.tests")
     logger.setLevel(logging.DEBUG)
     return logger
-
-
-@pytest.fixture
-def is_concurrent(request) -> bool:
-    """True when this test is running as part of a concurrent group (shared event loop)."""
-    return concurrency.is_concurrent_member(request.node)
 
 
 def _is_ignorable_task(task) -> bool:

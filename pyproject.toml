@@ -90,6 +90,7 @@ dev = [
     "ruff",
     "pytest-asyncio>=0.25.3",
     "pytest-asyncio-concurrent==0.5.2",
+    "async-solipsism>=0.9",
     "jiwer>=3.1.0",
     "scipy>=1.13.1",
     "tiktoken>=0.9.0",
@@ -126,6 +127,12 @@ convention = "google"
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
+filterwarnings = [
+    # virtual-time tests override the event_loop_policy fixture (tests/virtual_time.py) to run on
+    # an async-solipsism loop; pytest-asyncio deprecates the override but offers no per-test
+    # alternative that returns a default loop for unmarked tests without erroring.
+    "ignore:Overriding the \"event_loop_policy\" fixture is deprecated:Warning",
+]
 addopts = ["--import-mode=importlib", "--ignore=examples", "-p", "tests.concurrency"]
 pythonpath = ["."]
 testpaths = ["tests"]
