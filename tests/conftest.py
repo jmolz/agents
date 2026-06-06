@@ -159,20 +159,6 @@ def pytest_configure(config: pytest.Config) -> None:
     pytest.exit("\n".join(lines), returncode=0)
 
 
-def pytest_collectstart(collector: pytest.Collector) -> None:
-    """Promote `unit` modules to concurrent before their items are made.
-
-    Repromotion in tests/concurrency.py reads the `concurrent` marker at makeitem time (via
-    get_closest_marker), which is earlier than pytest_collection_modifyitems -- so the marker
-    must already be on the Module node by collectstart or it's a no-op. Category is detected by
-    scanning source, not importing, matching pytest_ignore_collect.
-    """
-    if not isinstance(collector, pytest.Module):
-        return
-    if "unit" in _module_facts(collector.path).categories:
-        collector.add_marker(pytest.mark.concurrent)
-
-
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
     """Enforce category markers, then apply provider-argument filtering."""
     if not config.getoption("--allow-uncategorized"):

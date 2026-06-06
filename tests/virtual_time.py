@@ -56,6 +56,11 @@ _REAL_PERF = time.perf_counter
 # stays far below any timing assertion's tolerance.
 _TICK_EPSILON = 1e-6
 
+# The real clocks, captured at import (before any patch is installed) so the fallbacks below can
+# hand back true wall time to callers that aren't running on the virtual loop.
+_REAL_TIME = time.time
+_REAL_PERF = time.perf_counter
+
 _last_now = 0.0
 _last_perf = 0.0
 
@@ -64,23 +69,38 @@ def _monotonic(value: float, last: float) -> float:
     return value if value > last else last + _TICK_EPSILON
 
 
+def _virtual_loop() -> async_solipsism.EventLoop | None:
+    """The async-solipsism loop driving the current call, or None.
+
+    Returns None when there is no running loop (e.g. a background thread such as the OpenTelemetry
+    metrics exporter) or the running loop is an ordinary real one. The clock patch lives on the
+    ``time`` module process-wide for the duration of a virtual-time test, so it is reachable from
+    any thread; only callers actually on the virtual loop should see virtual time -- everyone else
+    must get the real wall clock, otherwise a stray read freezes at the epoch (which, for the
+    metrics exporter, stamps batches with a 2023 timestamp the gateway then rejects).
+    """
+    try:
+        loop = asyncio.get_running_loop()
+    except RuntimeError:
+        return None
+    return loop if isinstance(loop, async_solipsism.EventLoop) else None
+
+
 def _now() -> float:
     global _last_now
-    try:
-        value = _WALL_CLOCK_EPOCH + asyncio.get_running_loop().time()
-    except RuntimeError:
-        return _WALL_CLOCK_EPOCH
-    _last_now = _monotonic(value, _last_now)
+    loop = _virtual_loop()
+    if loop is None:
+        return _REAL_TIME()
+    _last_now = _monotonic(_WALL_CLOCK_EPOCH + loop.time(), _last_now)
     return _last_now
 
 
 def _perf() -> float:
     global _last_perf
-    try:
-        value = asyncio.get_running_loop().time()
-    except RuntimeError:
-        return 0.0
-    _last_perf = _monotonic(value, _last_perf)
+    loop = _virtual_loop()
+    if loop is None:
+        return _REAL_PERF()
+    _last_perf = _monotonic(loop.time(), _last_perf)
     return _last_perf
 
 
